@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Supermercado</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1c2733;--mut:#6b7a89;--pri:#0f9d58;--bd:#e1e6eb;--red:#d93025}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1418;--card:#182028;--tx:#e6edf3;--mut:#8b9bab;--bd:#263340}}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx);display:flex;min-height:100vh}
+nav{width:210px;background:var(--card);border-right:1px solid var(--bd);padding:16px;display:flex;flex-direction:column;gap:6px}
+nav h1{font-size:18px;margin:0 0 14px;color:var(--pri)}
+nav a{padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--mut)}nav a.on,nav a:hover{background:var(--bg);color:var(--tx)}
+main{flex:1;padding:24px;max-width:1100px}h2{margin-top:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
+.k{font-size:13px;color:var(--mut)}.v{font-size:26px;font-weight:650;margin-top:4px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd)}th{font-size:12px;color:var(--mut);text-transform:uppercase}
+input,select,button{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+button{cursor:pointer}button.p{background:var(--pri);border-color:var(--pri);color:#fff}button.d{color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.pdv{display:grid;grid-template-columns:1fr 380px;gap:16px}
+.bad{color:var(--red);font-weight:600}.go{cursor:pointer}.go:hover{background:var(--bg)}
+#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center}
+#toast{position:fixed;bottom:20px;right:20px;background:var(--tx);color:var(--bg);padding:12px 16px;border-radius:10px;display:none}
+dialog{border:0;background:none;padding:0;color:var(--tx)}dialog::backdrop{background:#0008}
+@media(max-width:800px){body{flex-direction:column}nav{width:auto;flex-direction:row;flex-wrap:wrap}.pdv{grid-template-columns:1fr}}
+</style></head><body>
+<div id=login><div class=card style="display:grid;gap:10px;width:300px"><h2 style=margin:0>🛒 Supermercado</h2>
+<input id=l placeholder=Usuario value=admin><input id=s type=password placeholder=Senha onkeydown="if(event.key=='Enter')entrar()"><button class=p onclick=entrar()>Entrar</button></div></div>
+<nav><h1>🛒 Supermercado</h1>
+<a data-v=dash onclick="go('dash')">📊 Painel</a><a data-v=pdv onclick="go('pdv')">💳 Caixa (PDV)</a>
+<a data-v=prod onclick="go('prod')">📦 Produtos</a><a data-v=vend onclick="go('vend')">🧾 Vendas</a>
+<div style=flex:1></div><small class=k id=who></small><a onclick=sair()>Sair</a></nav>
+<main></main><div id=toast></div>
+<dialog id=dlg><form method=dialog class=card style="display:grid;gap:8px;min-width:300px"><h3 style=margin:0>Novo produto</h3>
+<input id=n_nome placeholder=Nome><input id=n_cat placeholder=Categoria>
+<input id=n_custo type=number step=.01 placeholder="Custo (R$)"><input id=n_preco type=number step=.01 placeholder="Preco de venda (R$)">
+<input id=n_est type=number placeholder="Estoque inicial"><input id=n_min type=number placeholder="Estoque minimo">
+<input id=n_val placeholder="Validade dd/mm/aaaa (opcional)">
+<div class=row><button value=x>Cancelar</button><button type=button class=p onclick=salvaProd()>Salvar</button></div></form></dialog>
+<script>
+let T=sessionStorage.t,U=JSON.parse(sessionStorage.u||'null'),P=[],C=[];
+const $=s=>document.querySelector(s),VIEWS={},adm=()=>U.nivel==1,
+R=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),
+esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
+D=d=>d?[d%100,(d/100|0)%100,d/10000|0].map((x,i)=>String(x).padStart(i<2?2:4,'0')).join('/'):'—';
+function toast(m,e){const t=$('#toast');t.textContent=m;t.style.background=e?'var(--red)':'';t.style.color=e?'#fff':'';t.style.display='block';setTimeout(()=>t.style.display='none',3500)}
+async function api(m,u,b){const r=await fetch('/api/'+u,{method:m,headers:{'X-Token':T||''},body:b?JSON.stringify(b):undefined}),j=await r.json().catch(()=>({}));
+ if(r.status==401&&u!='login'&&T)return sair();if(!r.ok)throw new Error(j.erro||'Erro');return j}
+async function entrar(){try{U=await api('POST','login',{login:$('#l').value,senha:$('#s').value});T=U.token;sessionStorage.t=T;sessionStorage.u=JSON.stringify(U);start()}catch(e){toast(e.message,1)}}
+function sair(){sessionStorage.clear();location.reload()}
+function start(){$('#login').style.display=T?'none':'flex';if(!T)return;$('#who').textContent='👤 '+U.login+(adm()?' (admin)':' (caixa)');go('dash')}
+async function go(v){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v==v));try{await VIEWS[v]()}catch(e){toast(e.message,1)}}
+
+VIEWS.dash=async()=>{const d=await api('GET','dashboard');$('main').innerHTML=`<h2>Painel</h2><div class=grid>
+<div class=card><div class=k>Faturamento hoje</div><div class=v>${R(d.hoje.faturamento)}</div></div>
+<div class=card><div class=k>Vendas hoje</div><div class=v>${d.hoje.vendas}</div></div>
+<div class=card><div class=k>Estoque (valor de venda)</div><div class=v>${R(d.valorEstoque.venda)}</div></div>
+<div class=card><div class=k>Produtos vencidos em estoque</div><div class="v ${d.vencidos?'bad':''}">${d.vencidos}</div></div></div>
+<div class=card><h3 style=margin-top:0>Reposicao necessaria</h3><table><tr><th>Produto<th>Estoque<th>Minimo
+${d.estoqueBaixo.map(p=>`<tr><td>${esc(p.nome)}<td class=bad>${p.estoque}<td>${p.minimo}`).join('')||'<tr><td colspan=3>Tudo em dia ✔'}</table></div>`};
+
+VIEWS.pdv=async()=>{P=await api('GET','produtos');C=[];
+$('main').innerHTML=`<h2>Caixa (PDV)</h2><div class=pdv><div class=card><div class=row><input id=q placeholder="Codigo ou nome (ENTER adiciona o 1º)" style=flex:1 oninput=busca() onkeydown="if(event.key=='Enter')$('#res tr')?.click()"></div><table id=res></table></div>
+<div class=card><h3 style=margin-top:0>Carrinho</h3><table id=cart></table>
+<div class=row><input id=dsc type=number min=0 value=0 style=width:80px oninput=tot()> % desc.
+<select id=pg onchange=tot()><option value=1>Dinheiro<option value=2>Cartao<option value=3>Pix</select></div>
+<div class=row><input id=rec type=number step=.01 placeholder="Recebido (R$)" oninput=tot() style=width:140px><input id=cpf placeholder="CPF (opcional)" style=flex:1></div>
+<div class=v id=tt></div><div class=k id=tr></div><br><button class=p style=width:100% onclick=fin()>Finalizar venda</button></div></div>`;busca();drawCart();$('#q').focus()};
+function busca(){const q=$('#q').value.toLowerCase();$('#res').innerHTML=P.filter(p=>!q||p.id==q||p.nome.toLowerCase().includes(q)||p.categoria.toLowerCase().includes(q)).slice(0,10)
+ .map(p=>`<tr class=go onclick=add(${p.id})><td>${p.id}<td>${esc(p.nome)}<td>${R(p.preco)}<td>${p.estoque<=0?'<span class=bad>sem estoque</span>':p.estoque+' un'}`).join('')}
+function add(id){const p=P.find(x=>x.id==id),i=C.find(x=>x.id==id),n=(i?i.qtd:0)+1;if(n>p.estoque)return toast('Estoque insuficiente',1);i?i.qtd=n:C.push({id,qtd:1});drawCart()}
+function qtd(id,d){const i=C.find(x=>x.id==id),p=P.find(x=>x.id==id);i.qtd+=d;if(i.qtd>p.estoque){i.qtd=p.estoque;toast('Estoque insuficiente',1)}if(i.qtd<=0)C=C.filter(x=>x!=i);drawCart()}
+const sub=()=>C.reduce((s,i)=>s+i.qtd*P.find(p=>p.id==i.id).preco,0);
+function drawCart(){$('#cart').innerHTML=C.map(i=>{const p=P.find(x=>x.id==i.id);return `<tr><td>${esc(p.nome)}<td><button onclick=qtd(${i.id},-1)>−</button> ${i.qtd} <button onclick=qtd(${i.id},1)>+</button><td>${R(i.qtd*p.preco)}`}).join('')||'<tr><td>Carrinho vazio';tot()}
+function tot(){const t=sub()*(1-(+$('#dsc').value||0)/100),r=+$('#rec').value;$('#tt').textContent=R(t);$('#tr').textContent=$('#pg').value==1&&r?'Troco: '+R(Math.max(0,r-t)):'';return t}
+async function fin(){if(!C.length)return toast('Carrinho vazio',1);try{const t=tot(),r=await api('POST','vendas',{itens:C,desconto:+$('#dsc').value||0,pagamento:+$('#pg').value,recebido:+$('#rec').value||t,cpf:$('#cpf').value});
+ toast(`Venda #${r.id} · ${R(r.total)}`+(r.troco?` · troco ${R(r.troco)}`:''));go('pdv')}catch(e){toast(e.message,1)}}
+
+VIEWS.prod=async()=>{P=await api('GET','produtos');$('main').innerHTML=`<h2>Produtos</h2><div class=row><input id=pq placeholder="Buscar por nome ou categoria" oninput=tabProd() style=flex:1>${adm()?'<button class=p onclick="$(\'#dlg\').showModal()">+ Novo produto</button>':''}</div><div class=card><table id=pt></table></div>`;tabProd()};
+function tabProd(){const q=$('#pq').value.toLowerCase();$('#pt').innerHTML='<tr><th>Cod<th>Produto<th>Categoria<th>Preco<th>Estoque<th>Validade'+(adm()?'<th>':'')+
+ P.filter(p=>!q||p.nome.toLowerCase().includes(q)||p.categoria.toLowerCase().includes(q)).map(p=>`<tr><td>${p.id}<td>${esc(p.nome)}<td>${esc(p.categoria)}<td>${R(p.preco)}<td class="${p.estoque<=p.minimo?'bad':''}">${p.estoque}<td>${D(p.validade)}`+
+ (adm()?`<td><button onclick=ajusta(${p.id})>± estoque</button> <button class=d onclick=delProd(${p.id})>✕</button>`:'')).join('')}
+async function ajusta(id){const q=prompt('Quantidade (positivo = entrada, negativo = saida):');if(!q)return;try{await api('POST','estoque',{id,qtd:+q});toast('Estoque atualizado');go('prod')}catch(e){toast(e.message,1)}}
+async function delProd(id){if(!confirm('Remover produto?'))return;try{await api('POST','produtos/remover',{id});go('prod')}catch(e){toast(e.message,1)}}
+async function salvaProd(){try{await api('POST','produtos',{nome:$('#n_nome').value,categoria:$('#n_cat').value,custo:+$('#n_custo').value,preco:+$('#n_preco').value,estoque:+$('#n_est').value,minimo:+$('#n_min').value,validade:$('#n_val').value});
+ $('#dlg').close();toast('Produto cadastrado');go('prod')}catch(e){toast(e.message,1)}}
+
+VIEWS.vend=async()=>{const v=await api('GET','vendas');$('main').innerHTML=`<h2>Vendas recentes</h2><div class=card><table><tr><th>#<th>Data<th>Hora<th>Operador<th>Pagto<th>Total<th>
+${v.map(x=>`<tr><td>${x.id}<td>${D(x.data)}<td>${x.hora}<td>${esc(x.operador)}<td>${['','Dinheiro','Cartao','Pix'][x.pagamento]}<td>${x.cancelada?'<span class=bad>cancelada</span>':R(x.total)}<td>${adm()&&!x.cancelada?`<button class=d onclick=cancela(${x.id})>cancelar</button>`:''}`).join('')}</table></div>`};
+async function cancela(id){if(!confirm('Cancelar venda #'+id+'? O estoque sera devolvido.'))return;try{await api('POST','vendas/cancelar',{id});go('vend')}catch(e){toast(e.message,1)}}
+start();
+</script></body></html>
