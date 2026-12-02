@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Supermercado</title>
+<style>
+:root{--bg:#edf0ec;--card:#fff;--ink:#14221b;--mut:#5b6b62;--line:#dae1da;--pri:#116b43;--acc:#116b43;--on:#fff;--tag:#ffd426;--tagink:#241d00;--red:#b3261e;--redbg:#fbe7e4;--okbg:#e2f0e7;--warnbg:#fff1b8;--warnink:#5c4600;--paper:#fffdf3;--ring:#116b43;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1511;--card:#151f1a;--ink:#e8f0ea;--mut:#92a69a;--line:#25382d;--pri:#238a5b;--acc:#5fd39b;--red:#ff9b92;--redbg:#3b1d1a;--okbg:#173226;--warnbg:#3b3410;--warnink:#ffe58a;--ring:#ffd426}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;display:grid;grid-template-columns:236px 1fr;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+h2,h3{margin:0;letter-spacing:-.01em}
+nav{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:20px 14px;background:var(--card);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;margin:0 6px 22px;font-weight:700;font-size:18px}
+.mark{width:42px;height:30px;padding-right:7px;display:grid;place-items:center;background:var(--tag);color:var(--tagink);font-size:13px;font-weight:800;clip-path:polygon(0 0,72% 0,100% 50%,72% 100%,0 100%)}
+.nv{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;color:var(--mut);padding:10px 12px;border-radius:8px}
+.nv:hover{background:var(--bg)}.nv.on,.nv.on:hover{background:var(--okbg);color:var(--acc);font-weight:600}.sp{flex:1}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#who{display:grid;padding:10px 12px;font-size:14px}#who span{color:var(--mut);font-size:13px}
+main{padding:28px 32px 48px;max-width:1180px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:22px}.top h2{font-size:26px}.top time{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:16px}
+.k{color:var(--mut);font-size:14px}.v{font-size:30px;font-weight:700;margin-top:6px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.sub{font-size:13px;color:var(--mut);margin-top:2px}
+.card.alert{background:var(--redbg);border-color:transparent}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th{font-size:13px;font-weight:600;color:var(--mut);text-align:left;padding:8px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--line)}tr:last-child td{border:0}tbody tr:hover{background:var(--bg)}
+.n{text-align:right;font-variant-numeric:tabular-nums}.mut{color:var(--mut)}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;background:var(--okbg);white-space:nowrap}
+.chip.warn{background:var(--warnbg);color:var(--warnink)}.chip.bad{background:var(--redbg);color:var(--red)}.bad{color:var(--red);font-weight:600}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--red)}
+input,select,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:42px}
+input,select{padding:9px 12px}button{padding:9px 14px;cursor:pointer}button:hover{background:var(--bg)}
+button.p{background:var(--pri);border-color:var(--pri);color:var(--on);font-weight:600}button.p:hover{filter:brightness(1.1)}
+button.d{color:var(--red)}button.ghost{min-height:34px;padding:5px 10px;font-size:14px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}label input{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.row .grow{flex:1;min-width:200px}
+.pdv{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
+.big{width:100%;font-size:19px;padding:14px 16px;min-height:54px}
+.hint{color:var(--mut);font-size:13px;margin:8px 0 14px}kbd{font:12px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 6px;background:var(--card)}
+.list{display:grid;gap:8px}.item{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;text-align:left;width:100%;min-height:60px;padding:12px 14px}
+.item .cod{font:600 14px var(--mono);color:var(--mut)}.item small{display:block;color:var(--mut)}.item .pr{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.item .pr .chip{margin-top:2px;font-weight:400}
+.receipt{--card:#fff;--ink:#222;--mut:#6b6757;--line:#d4cdb4;--bg:#f2eedb;position:sticky;top:20px;margin-bottom:16px;background:var(--paper);color:var(--ink);padding:20px;border-radius:6px 6px 0 0}
+.receipt::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:linear-gradient(135deg,var(--paper) 50%,transparent 0) 0 0/12px 12px,linear-gradient(225deg,var(--paper) 50%,transparent 0) 0 0/12px 12px}
+.rh{display:flex;justify-content:space-between;font:700 14px var(--mono);padding-bottom:12px;border-bottom:2px dashed var(--line)}
+.ln{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.nm{font-weight:600}.nm small{display:block;font:400 13px var(--mono);color:var(--mut)}
+.st{display:flex;align-items:center;gap:4px}.st button{width:32px;min-height:32px;height:32px;padding:0}.st b{min-width:22px;text-align:center;font-family:var(--mono)}
+.ln .pr{font:600 15px var(--mono);min-width:84px;text-align:right}.empty{color:var(--mut);text-align:center;padding:26px 8px}
+.sum>div{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-family:var(--mono)}.sum{padding-top:12px}.sum input{width:76px;min-height:34px;padding:4px 8px;text-align:right}
+.total{margin:10px -8px 14px;padding:12px 14px;background:var(--tag);color:var(--tagink);border-radius:8px;display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.total strong{font:800 32px var(--mono);letter-spacing:-.02em}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.seg button{min-height:46px}.seg button.on{background:var(--pri);border-color:var(--pri);color:var(--on);font-weight:600}
+.receipt input{width:100%}.gap{display:grid;gap:8px;margin-bottom:12px}.troco{font:700 16px var(--mono);min-height:22px}.fin{width:100%;min-height:54px;font-size:17px}
+#login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:20px}
+.lg{width:min(380px,100%);display:grid;gap:14px}.lg .brand{margin:0 0 4px}.lg h2{font-size:24px}.lg p{margin:0;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:#b3261e;color:#fff}
+dialog{border:0;padding:0;background:none;color:var(--ink);width:min(460px,94vw)}dialog::backdrop{background:#0009}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fm .w{grid-column:1/-1}.fm h3{grid-column:1/-1}
+@media(max-width:860px){body{grid-template-columns:1fr}
+nav{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;padding:6px;z-index:10;border:0;border-top:1px solid var(--line)}
+.brand,#who,.sp{display:none}.nv{flex-direction:column;gap:2px;font-size:12px;padding:6px 2px;align-items:center;text-align:center}
+main{padding:18px 16px 96px}.pdv{grid-template-columns:1fr}.receipt{position:relative;top:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-dash" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></symbol>
+<symbol id="i-pdv" viewBox="0 0 24 24"><path d="M5 3h14v7H5zM3 14h18v6H3zM8 17h.01M12 17h.01M16 17h.01"/></symbol>
+<symbol id="i-prod" viewBox="0 0 24 24"><path d="M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10"/></symbol>
+<symbol id="i-vend" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol></svg>
+
+<div id="login"><form class="card lg" onsubmit="event.preventDefault();entrar()">
+<div class="brand"><span class="mark">R$</span>Supermercado</div><h2>Abrir o caixa</h2><p>Entre com seu usuário para começar.</p>
+<label>Usuário<input id="l" value="admin" autocomplete="username"></label>
+<label>Senha<input id="s" type="password" autocomplete="current-password"></label>
+<button class="p" style="min-height:48px">Entrar</button></form></div>
+
+<nav><div class="brand"><span class="mark">R$</span>Supermercado</div>
+<button class="nv" data-v="dash" onclick="go('dash')"><svg class="ic"><use href="#i-dash"/></svg>Painel</button>
+<button class="nv" data-v="pdv" onclick="go('pdv')"><svg class="ic"><use href="#i-pdv"/></svg>Caixa</button>
+<button class="nv" data-v="prod" onclick="go('prod')"><svg class="ic"><use href="#i-prod"/></svg>Produtos</button>
+<button class="nv" data-v="vend" onclick="go('vend')"><svg class="ic"><use href="#i-vend"/></svg>Vendas</button>
+<div class="sp"></div><div id="who"></div>
+<button class="nv" onclick="sair()"><svg class="ic"><use href="#i-out"/></svg>Sair</button></nav>
+<main></main><div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlg"><form method="dialog" class="card fm"><h3>Novo produto</h3>
+<label class="w">Nome<input id="n_nome"></label><label class="w">Categoria<input id="n_cat"></label>
+<label>Custo (R$)<input id="n_custo" type="number" step=".01"></label><label>Preço de venda (R$)<input id="n_preco" type="number" step=".01"></label>
+<label>Estoque inicial<input id="n_est" type="number"></label><label>Estoque mínimo<input id="n_min" type="number"></label>
+<label class="w">Validade (dd/mm/aaaa, opcional)<input id="n_val" placeholder="31/12/2026"></label>
+<div class="row w" style="justify-content:flex-end;margin:0"><button value="x">Cancelar</button><button type="button" class="p" onclick="salvaProd()">Salvar produto</button></div></form></dialog>
+
+<script>
+let T=sessionStorage.t,U=JSON.parse(sessionStorage.u||'null'),P=[],C=[],PG=1,tm;
+const $=s=>document.querySelector(s),VIEWS={},adm=()=>U.nivel==1,
+R=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),
+esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
+D=d=>d?[d%100,(d/100|0)%100,d/10000|0].map((x,i)=>String(x).padStart(i<2?2:4,'0')).join('/'):'—',
+hoje=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()},
+venc=p=>p.validade>0&&p.validade<hoje(),
+chip=p=>p.estoque<=0?'<span class="chip bad">sem estoque</span>':p.estoque<=p.minimo?`<span class="chip warn">${p.estoque} un, baixo</span>`:`<span class="chip">${p.estoque} un</span>`,
+cab=t=>`<header class="top"><h2>${t}</h2><time>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</time></header>`;
+function toast(m,e){const t=$('#toast');t.textContent=m;t.className='show'+(e?' err':'');clearTimeout(tm);tm=setTimeout(()=>t.className='',3500)}
+async function api(m,u,b){const r=await fetch('/api/'+u,{method:m,headers:{'X-Token':T||''},body:b?JSON.stringify(b):undefined}),j=await r.json().catch(()=>({}));
+ if(r.status==401&&u!='login'&&T)return sair();if(!r.ok)throw new Error(j.erro||'Erro');return j}
+async function entrar(){try{U=await api('POST','login',{login:$('#l').value,senha:$('#s').value});T=U.token;sessionStorage.t=T;sessionStorage.u=JSON.stringify(U);start()}catch(e){toast(e.message,1)}}
+function sair(){sessionStorage.clear();location.reload()}
+function start(){$('#login').style.display=T?'none':'grid';if(!T)return;$('#who').innerHTML=`<b>${esc(U.login)}</b><span>${adm()?'Administrador':'Operador de caixa'}</span>`;go('dash')}
+async function go(v){document.querySelectorAll('nav .nv[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v==v));try{await VIEWS[v]()}catch(e){toast(e.message,1)}}
+document.addEventListener('keydown',e=>{if(!T||!$('#cart'))return;if(e.key=='F2'){e.preventDefault();$('#q').focus()}if(e.key=='F9'){e.preventDefault();fin()}});
+
+VIEWS.dash=async()=>{const d=await api('GET','dashboard'),tk=d.hoje.vendas?R(d.hoje.faturamento/d.hoje.vendas):null;
+$('main').innerHTML=cab('Painel')+`<div class="grid">
+<div class="card"><div class="k">Faturamento hoje</div><div class="v">${R(d.hoje.faturamento)}</div></div>
+<div class="card"><div class="k">Vendas hoje</div><div class="v">${d.hoje.vendas}</div>${tk?`<div class="sub">Ticket médio ${tk}</div>`:''}</div>
+<div class="card"><div class="k">Estoque a preço de venda</div><div class="v">${R(d.valorEstoque.venda)}</div></div>
+<div class="card ${d.vencidos?'alert':''}"><div class="k">Produtos vencidos em estoque</div><div class="v ${d.vencidos?'bad':''}">${d.vencidos}</div></div></div>
+<div class="card"><h3 style="margin-bottom:8px">Precisam de reposição</h3><div class="tw"><table><thead><tr><th>Produto<th class="n">Estoque<th class="n">Mínimo<th>Nível</thead><tbody>
+${d.estoqueBaixo.map(p=>`<tr><td>${esc(p.nome)}<td class="n bad">${p.estoque}<td class="n">${p.minimo}<td><div class="bar"><i style="width:${Math.min(100,p.minimo?p.estoque/p.minimo*100:0)}%"></i></div>`).join('')||'<tr><td colspan="4" class="empty">Tudo em dia. Nenhum produto abaixo do mínimo.'}</tbody></table></div></div>`};
+
+VIEWS.pdv=async()=>{P=await api('GET','produtos');C=[];PG=1;
+$('main').innerHTML=cab('Caixa')+`<div class="pdv"><section>
+<input id="q" class="big" placeholder="Código ou nome do produto" autocomplete="off" oninput="busca()" onkeydown="if(event.key=='Enter')pick()">
+<p class="hint"><kbd>Enter</kbd> adiciona o primeiro resultado &nbsp; <kbd>F2</kbd> volta à busca &nbsp; <kbd>F9</kbd> finaliza a venda</p>
+<div id="res" class="list"></div></section>
+<aside class="receipt"><div class="rh"><span>CUPOM</span><span id="cn"></span></div><div id="cart"></div>
+<div class="sum"><div><span>Subtotal</span><span id="sb"></span></div><div><label for="dsc" style="font-size:16px;color:inherit">Desconto (%)</label><input id="dsc" type="number" min="0" max="100" value="0" oninput="tot()"></div></div>
+<div class="total"><span>Total</span><strong id="tt"></strong></div>
+<div class="seg" id="pg"><button class="on" data-p="1" onclick="pay(1)">Dinheiro</button><button data-p="2" onclick="pay(2)">Cartão</button><button data-p="3" onclick="pay(3)">Pix</button></div>
+<div class="gap" id="cashbox"><input id="rec" type="number" step=".01" placeholder="Valor recebido (R$)" oninput="tot()"><div class="troco" id="tr"></div></div>
+<div class="gap"><input id="cpf" placeholder="CPF na nota (opcional)"></div>
+<button class="p fin" onclick="fin()">Finalizar venda</button></aside></div>`;busca();drawCart();$('#q').focus()};
+function busca(){const q=$('#q').value.toLowerCase(),l=P.filter(p=>!q||p.id==q||p.nome.toLowerCase().includes(q)||p.categoria.toLowerCase().includes(q)).slice(0,10);
+ $('#res').innerHTML=l.map(p=>`<button class="item go" onclick="add(${p.id})"><span class="cod">${p.id}</span><span>${esc(p.nome)}<small>${esc(p.categoria)}</small></span><span class="pr">${R(p.preco)}<br>${chip(p)}</span></button>`).join('')||'<p class="empty">Nenhum produto encontrado. Confira o código ou o nome.</p>'}
+function pick(){const b=$('#res .go');if(b){b.click();$('#q').value='';busca()}}
+function pay(n){PG=n;document.querySelectorAll('#pg button').forEach(b=>b.classList.toggle('on',b.dataset.p==n));$('#cashbox').hidden=n!=1;tot()}
+function add(id){const p=P.find(x=>x.id==id),i=C.find(x=>x.id==id),n=(i?i.qtd:0)+1;if(n>p.estoque)return toast('Estoque insuficiente',1);i?i.qtd=n:C.push({id,qtd:1});drawCart()}
+function qtd(id,d){const i=C.find(x=>x.id==id),p=P.find(x=>x.id==id);i.qtd+=d;if(i.qtd>p.estoque){i.qtd=p.estoque;toast('Estoque insuficiente',1)}if(i.qtd<=0)C=C.filter(x=>x!=i);drawCart()}
+const sub=()=>C.reduce((s,i)=>s+i.qtd*P.find(p=>p.id==i.id).preco,0);
+function drawCart(){$('#cart').innerHTML=C.map(i=>{const p=P.find(x=>x.id==i.id);return `<div class="ln"><div class="nm">${esc(p.nome)}<small>${i.qtd} x ${R(p.preco)}</small></div><div class="st"><button aria-label="Diminuir" onclick="qtd(${i.id},-1)">−</button><b>${i.qtd}</b><button aria-label="Aumentar" onclick="qtd(${i.id},1)">+</button></div><div class="pr">${R(i.qtd*p.preco)}</div></div>`}).join('')||'<p class="empty">Nenhum item ainda.<br>Busque um produto ou digite o código.</p>';
+ $('#cn').textContent=C.reduce((s,i)=>s+i.qtd,0)+' itens';tot()}
+function tot(){const s=sub(),t=s*(1-Math.min(100,Math.max(0,+$('#dsc').value||0))/100),r=+$('#rec').value;$('#sb').textContent=R(s);$('#tt').textContent=R(t);
+ $('#tr').textContent=PG==1&&r?(r>=t?'Troco: '+R(r-t):'Faltam: '+R(t-r)):'';return t}
+async function fin(){if(!C.length)return toast('Carrinho vazio',1);try{const t=tot(),r=await api('POST','vendas',{itens:C,desconto:+$('#dsc').value||0,pagamento:PG,recebido:+$('#rec').value||t,cpf:$('#cpf').value});
+ toast(`Venda #${r.id} finalizada: ${R(r.total)}`+(r.troco?`. Troco ${R(r.troco)}`:''));go('pdv')}catch(e){toast(e.message,1)}}
+
+VIEWS.prod=async()=>{P=await api('GET','produtos');$('main').innerHTML=cab('Produtos')+`<div class="row"><input id="pq" class="grow" placeholder="Buscar por nome ou categoria" oninput="tabProd()">${adm()?'<button class="p" onclick="$(\'#dlg\').showModal()">Novo produto</button>':''}</div><div class="card"><div class="tw"><table id="pt"></table></div></div>`;tabProd()};
+function tabProd(){const q=$('#pq').value.toLowerCase(),l=P.filter(p=>!q||p.nome.toLowerCase().includes(q)||p.categoria.toLowerCase().includes(q));
+ $('#pt').innerHTML='<thead><tr><th>Cód<th>Produto<th>Categoria<th class="n">Preço<th class="n">Estoque<th>Validade'+(adm()?'<th>':'')+'</thead><tbody>'+
+ (l.map(p=>`<tr><td class="mut">${p.id}<td>${esc(p.nome)}<td class="mut">${esc(p.categoria)}<td class="n">${R(p.preco)}<td class="n ${p.estoque<=p.minimo?'bad':''}">${p.estoque}<td>${venc(p)?`<span class="chip bad">vencido ${D(p.validade)}</span>`:D(p.validade)}`+
+ (adm()?`<td style="white-space:nowrap"><button class="ghost" onclick="ajusta(${p.id})">Ajustar estoque</button> <button class="ghost d" onclick="delProd(${p.id})">Remover</button>`:'')).join('')||'<tr><td colspan="7" class="empty">Nenhum produto encontrado.')+'</tbody>'}
+async function ajusta(id){const q=prompt('Quantidade (positivo = entrada, negativo = saída):');if(!q)return;try{await api('POST','estoque',{id,qtd:+q});toast('Estoque atualizado');go('prod')}catch(e){toast(e.message,1)}}
+async function delProd(id){if(!confirm('Remover produto?'))return;try{await api('POST','produtos/remover',{id});toast('Produto removido');go('prod')}catch(e){toast(e.message,1)}}
+async function salvaProd(){try{await api('POST','produtos',{nome:$('#n_nome').value,categoria:$('#n_cat').value,custo:+$('#n_custo').value,preco:+$('#n_preco').value,estoque:+$('#n_est').value,minimo:+$('#n_min').value,validade:$('#n_val').value});
+ $('#dlg').close();$('#dlg form').reset();toast('Produto cadastrado');go('prod')}catch(e){toast(e.message,1)}}
+
+VIEWS.vend=async()=>{const v=await api('GET','vendas');$('main').innerHTML=cab('Vendas recentes')+`<div class="card"><div class="tw"><table><thead><tr><th>Nº<th>Data<th>Hora<th>Operador<th>Pagamento<th class="n">Total<th></thead><tbody>
+${v.map(x=>`<tr><td class="mut">${x.id}<td>${D(x.data)}<td>${x.hora}<td>${esc(x.operador)}<td>${['','Dinheiro','Cartão','Pix'][x.pagamento]}<td class="n">${x.cancelada?'<span class="chip bad">cancelada</span>':R(x.total)}<td>${adm()&&!x.cancelada?`<button class="ghost d" onclick="cancela(${x.id})">Cancelar venda</button>`:''}`).join('')||'<tr><td colspan="7" class="empty">Nenhuma venda registrada ainda.'}</tbody></table></div></div>`};
+async function cancela(id){if(!confirm('Cancelar venda #'+id+'? O estoque será devolvido.'))return;try{await api('POST','vendas/cancelar',{id});toast('Venda cancelada');go('vend')}catch(e){toast(e.message,1)}}
+start();
+</script></body></html>
